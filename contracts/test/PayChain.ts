@@ -40,26 +40,26 @@ describe("PayChain", function () {
     });
 
     it("should revert when registering zero address", async function () {
-      const { paychain } = await deployFixture();
+      const { paychain, ethers } = await deployFixture();
       await expect(
-        paychain.registerEmployee(hre.ethers.ZeroAddress, "Nobody")
+        paychain.registerEmployee(ethers.ZeroAddress, "Nobody")
       ).to.be.revertedWith("PayChain: zero address");
     });
   });
 
   describe("Deposits", function () {
     it("should accept MATIC deposits", async function () {
-      const { paychain, owner } = await deployFixture();
-      await paychain.deposit({ value: hre.ethers.parseEther("1.0") });
-      expect(await paychain.totalDeposited()).to.equal(hre.ethers.parseEther("1.0"));
+      const { paychain, ethers } = await deployFixture();
+      await paychain.deposit({ value: ethers.parseEther("1.0") });
+      expect(await paychain.totalDeposited()).to.equal(ethers.parseEther("1.0"));
     });
 
     it("should emit SalaryDeposited event", async function () {
-      const { paychain } = await deployFixture();
-      const amount = hre.ethers.parseEther("2.0");
+      const { paychain, ethers } = await deployFixture();
+      const amount = ethers.parseEther("2.0");
       await expect(paychain.deposit({ value: amount }))
         .to.emit(paychain, "SalaryDeposited")
-        .withArgs((await hre.ethers.getSigners())[0].address, amount, amount);
+        .withArgs((await ethers.getSigners())[0].address, amount, amount);
     });
 
     it("should revert on zero deposit", async function () {
@@ -72,9 +72,9 @@ describe("PayChain", function () {
 
   describe("Salary Recording", function () {
     it("should record and emit salary disbursement", async function () {
-      const { paychain, alice } = await deployFixture();
-      const amount = hre.ethers.parseEther("0.5");
-      await paychain.deposit({ value: hre.ethers.parseEther("5.0") });
+      const { paychain, alice, ethers } = await deployFixture();
+      const amount = ethers.parseEther("0.5");
+      await paychain.deposit({ value: ethers.parseEther("5.0") });
 
       const tx = paychain.recordSalary(alice.address, amount);
       await expect(tx).to.emit(paychain, "SalaryDisbursed");
@@ -85,18 +85,18 @@ describe("PayChain", function () {
     });
 
     it("should deduct from total deposited", async function () {
-      const { paychain, alice } = await deployFixture();
-      await paychain.deposit({ value: hre.ethers.parseEther("5.0") });
-      await paychain.recordSalary(alice.address, hre.ethers.parseEther("2.0"));
+      const { paychain, alice, ethers } = await deployFixture();
+      await paychain.deposit({ value: ethers.parseEther("5.0") });
+      await paychain.recordSalary(alice.address, ethers.parseEther("2.0"));
 
-      expect(await paychain.totalDeposited()).to.equal(hre.ethers.parseEther("3.0"));
+      expect(await paychain.totalDeposited()).to.equal(ethers.parseEther("3.0"));
     });
 
     it("should revert when insufficient balance", async function () {
-      const { paychain, alice } = await deployFixture();
-      await paychain.deposit({ value: hre.ethers.parseEther("1.0") });
+      const { paychain, alice, ethers } = await deployFixture();
+      await paychain.deposit({ value: ethers.parseEther("1.0") });
       await expect(
-        paychain.recordSalary(alice.address, hre.ethers.parseEther("2.0"))
+        paychain.recordSalary(alice.address, ethers.parseEther("2.0"))
       ).to.be.revertedWith("PayChain: insufficient balance");
     });
   });
@@ -125,12 +125,12 @@ describe("PayChain", function () {
 
   describe("Receive", function () {
     it("should accept direct MATIC transfers", async function () {
-      const { paychain, owner } = await deployFixture();
+      const { paychain, owner, ethers } = await deployFixture();
       await owner.sendTransaction({
         to: await paychain.getAddress(),
-        value: hre.ethers.parseEther("3.0"),
+        value: ethers.parseEther("3.0"),
       });
-      expect(await paychain.totalDeposited()).to.equal(hre.ethers.parseEther("3.0"));
+      expect(await paychain.totalDeposited()).to.equal(ethers.parseEther("3.0"));
     });
   });
 });

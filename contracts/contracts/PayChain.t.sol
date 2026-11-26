@@ -2,7 +2,7 @@
 pragma solidity ^0.8.28;
 
 import "forge-std/Test.sol";
-import "../PayChain.sol";
+import "./PayChain.sol";
 
 contract PayChainTest is Test {
     PayChain public paychain;

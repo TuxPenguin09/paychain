@@ -10,19 +10,19 @@ PayChain uses **Polygon Amoy testnet** to provide transparent, tamper-proof sala
 
 This is an **early prototype, not demo-ready**. The status summary below reflects checks performed on 2026-11-26.
 
-- Backend `/` and `/health` work; salary computation endpoints return 500.
-- ML models are not trained; ML endpoints return 503.
-- Contract tests fail as committed (one-line import bug); the contract records salary but does not transfer funds.
-- Frontend typecheck fails (`ethers` and `expo-secure-store` missing); Expo packages are a 54/57 hybrid.
-- No database, authentication, deployment, or thesis documents exist in the repository.
+- Backend boots; salary, contribution, rule-evaluation, and payout-validation endpoints return 200. All five Naive Bayes models are trained, so scoring endpoints return live predictions. Off-chain accounts, employee records, and payroll-run history use SQLite. 62 backend tests pass.
+- The rule engine uses verified NWPC domestic-worker wage orders for all 17 regions and implements the R1–R8 gate. It still needs adviser legal review; model metrics come from synthetic data only.
+- Contract tests pass (29 tests), but the contract **records** salary entries and does **not** transfer funds.
+- Frontend runs on Expo SDK 58; typecheck, lint, and a web export pass. Native wallet connection is not implemented.
+- No on-chain escrow/RBAC, deployment, or thesis documents exist in the repository.
 
 ## Architecture
 
 ```
 paychain
-├── backend/    Flask (Python) — REST API + blockchain service
+├── backend/    Flask (Python) — REST API + blockchain service + compliance engine
 ├── contracts/  Hardhat 3 (Solidity) — PayChain ledger contract on Polygon Amoy
-└── frontend/   Expo (React Native + web) — wallet connection + salary UI (shell)
+└── frontend/   Expo SDK 58 (React Native + web) — wallet connection + salary UI (shell)
 ```
 
 ### Network
@@ -38,7 +38,7 @@ paychain
 ```bash
 cd contracts
 npm install
-npx hardhat test          # currently fails: fix PayChain.t.sol import first
+npx hardhat test
 npx hardhat ignition deploy ignition/modules/PayChain.ts
 ```
 
@@ -52,16 +52,31 @@ pip install -r requirements.txt
 python app.py
 ```
 
+Run tests with:
+
+```powershell
+.\venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The backend creates `backend/instance/paychain.db` on first start. Set `DATABASE_URL` to use a different database, and set a strong `JWT_SECRET_KEY` outside development. Payroll runs persist their salary, rule, and ML snapshots; a PASS is marked `APPROVED_PENDING_RELEASE` and does not move funds.
+
 ### frontend/
 
 ```bash
 cd frontend
 npm install
-npm install ethers expo-secure-store   # required; not yet in package.json
+npx expo install --check
 npx expo start --web
 ```
 
-Before running, resolve the Expo SDK mismatch (packages are a mix of SDK 54 and 57). Run `npx expo install --check` for the current list.
+The payroll screen calls the Flask API. Copy `frontend/.env.example` to `.env.local` if the backend is not on `localhost:5000`; physical devices need the development machine's LAN address. The screen validates payouts but does not call the contract or move funds.
+
+Typecheck and lint:
+
+```bash
+npx tsc --noEmit
+npm run lint
+```
 
 ## Members
 

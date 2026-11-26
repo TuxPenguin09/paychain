@@ -1,98 +1,100 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { useThemeColor } from '@/hooks/use-theme-color';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
+  const cardColor = useThemeColor({}, 'card');
+  const borderColor = useThemeColor({}, 'border');
+  const mutedColor = useThemeColor({}, 'muted');
+  const warningColor = useThemeColor({}, 'warning');
+  const buttonColor = useThemeColor({}, 'button');
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
+  return (
+    <ThemedView style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <ThemedText type="title">PayChain</ThemedText>
+        <ThemedText style={{ color: mutedColor }}>
+          Transparent payroll records and statutory checks for Filipino
+          kasambahay, built on Polygon Amoy.
         </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+
+        <View style={[styles.card, { backgroundColor: cardColor, borderColor }]}>
+          <ThemedText type="subtitle">Prototype status</ThemedText>
+          <ThemedText style={{ color: warningColor }}>
+            Validation only. The smart contract records salary entries but does
+            not transfer funds yet.
+          </ThemedText>
+          <ThemedText style={{ color: mutedColor }}>
+            Wage orders are verified NWPC domestic-worker rates as of
+            2026-11-26. The rule engine is a thesis prototype, not legal advice.
+          </ThemedText>
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/payroll')}
+          style={[styles.action, { backgroundColor: buttonColor }]}>
+          <ThemedText style={styles.actionText}>Compute payroll</ThemedText>
+          <ThemedText style={styles.actionHint}>
+            Run R1-R8 and the Naive Bayes payout gate
+          </ThemedText>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/wallet')}
+          style={[styles.action, { backgroundColor: cardColor, borderColor, borderWidth: 1 }]}>
+          <ThemedText type="defaultSemiBold">Connect wallet</ThemedText>
+          <ThemedText style={{ color: mutedColor }}>
+            MetaMask on web; native wallet support is pending
+          </ThemedText>
+        </Pressable>
+
+        <View style={[styles.card, { backgroundColor: cardColor, borderColor }]}>
+          <ThemedText type="subtitle">What works today</ThemedText>
+          <ThemedText style={{ color: mutedColor }}>
+            Salary and contribution computation, regional minimum-wage lookup,
+            R1-R8 evaluation, the dual-classifier gate, employer/worker
+            accounts, and saved payroll runs. Backend tests cover 62 cases.
+          </ThemedText>
+        </View>
+      </ScrollView>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  screen: {
+    flex: 1,
+  },
+  content: {
+    padding: 16,
+    gap: 16,
+    paddingBottom: 48,
+  },
+  card: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 16,
     gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  action: {
+    borderRadius: 12,
+    padding: 16,
+    gap: 4,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  actionText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  actionHint: {
+    color: '#EAF6FA',
+    fontSize: 13,
   },
 });

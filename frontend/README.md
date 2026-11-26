@@ -1,11 +1,12 @@
 # PayChain Frontend
 
-React Native (Expo SDK 54) frontend for the PayChain salary disbursement platform, targeting Filipino *kasambahay* on **Polygon Amoy testnet**. Supports **iOS, Android, and Web** from a single codebase.
+Expo SDK 58 app for the PayChain salary disbursement platform, targeting Filipino *kasambahay* on **Polygon Amoy testnet**. Supports **iOS, Android, and Web** from a single codebase.
 
 ## Setup
 
 ```bash
 npm install
+npx expo install --check
 npx expo start
 ```
 
@@ -15,7 +16,7 @@ npx expo start
 npx expo start --web
 ```
 
-Opens in browser at `http://localhost:8081`. MetaMask extension required for wallet connection.
+Opens in a browser at `http://localhost:8081`. MetaMask extension required for wallet connection.
 
 ### Run on Native
 
@@ -26,50 +27,58 @@ npx expo start --ios
 
 > Wallet connection is currently web-only (MetaMask). Native apps show a message to use the web version.
 
-### Web3 Dependencies
-
-Install Web3 packages (run from Windows due to WSL limitations):
+### Checks
 
 ```bash
-npm install ethers expo-secure-store
+npx tsc --noEmit
+npm run lint
+npx expo export --platform web
 ```
 
-### Environment Variables
+Delete the generated `dist/` folder after export.
 
-Create a `.env` file or set in `app.json` under `expo.extra`:
+## Environment Variables
+
+Copy `.env.example` to `.env.local`:
 
 ```
-EXPO_PUBLIC_PAYCHAIN_CONTRACT_ADDRESS=your-deployed-contract-address
+EXPO_PUBLIC_API_URL=http://localhost:5000
+EXPO_PUBLIC_PAYCHAIN_CONTRACT_ADDRESS=
 ```
 
-## Platform Support
+The API defaults to `http://localhost:5000` on web/iOS and `http://10.0.2.2:5000` on the Android emulator. Physical devices need the development machine's LAN address.
 
-| Feature | Web | iOS | Android |
-|---------|-----|-----|---------|
-| App shell + navigation | ✅ | ✅ | ✅ |
-| Home screen | ✅ | ✅ | ✅ |
-| Explore screen | ✅ | ✅ | ✅ |
-| Wallet connection | ✅ MetaMask | ⚠️ Web only | ⚠️ Web only |
-| LocalStorage persistence | ✅ | N/A | N/A |
-| SecureStore persistence | N/A | ✅ | ✅ |
+## Screens
+
+| Screen | Purpose |
+|--------|---------|
+| Home | PayChain overview and status |
+| Payroll | Region/area selection, statutory pay computation, R1–R8 + Naive Bayes gate |
+| Account | Employer/worker sign-in, employee records, payroll runs, payslip history |
+| Payslip | Full saved payroll snapshot for a run, including R1–R8 details |
+| Wallet | MetaMask connection (web only) |
+| Explore | Starter Expo screen (not PayChain-specific yet) |
+
+The payroll and account screens call the Flask backend. They validate and persist results only; no funds move on-chain.
 
 ## Structure
 
 ```
 frontend/
 ├── app/
-│   ├── _layout.tsx          Root layout (Web3Provider wrapper)
-│   ├── modal.tsx            Modal screen
+│   ├── _layout.tsx          Root layout (Web3 + Auth providers)
+│   ├── payslip/[id].tsx     Saved payroll snapshot / payslip
 │   └── (tabs)/
-│       ├── _layout.tsx      Tab navigator (Home, Explore, Wallet)
+│       ├── _layout.tsx      Tab navigator
 │       ├── index.tsx        Home screen
-│       ├── explore.tsx      Explore screen
-│       └── wallet.tsx       Wallet connection screen (platform-aware)
+│       ├── payroll.tsx      Salary + compliance gate
+│       ├── account.tsx      Auth, employees, payroll history
+│       ├── wallet.tsx       Wallet connection screen
+│       └── explore.tsx      Starter Expo screen
 ├── lib/
-│   └── web3/
-│       ├── config.ts        Polygon Amoy chain config
-│       ├── provider.tsx     Wallet context (localStorage on web, SecureStore on native)
-│       └── contracts.ts     PayChain ABI
+│   ├── api/                 Typed backend client
+│   ├── auth/                JWT session + platform-aware token storage
+│   └── web3/                Polygon Amoy config, ABI, wallet provider
 └── components/              Shared UI components
 ```
 

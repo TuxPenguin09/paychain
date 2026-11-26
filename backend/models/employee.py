@@ -1,28 +1,50 @@
-from pydantic import BaseModel, Field
 from enum import Enum
+
+from pydantic import BaseModel, Field
 
 
 class Region(str, Enum):
+    """The 17 administrative regions used by the NWPC wage orders."""
+
     NCR = "NCR"
-    REGION_III = "Region III"
-    REGION_IV_A = "Region IV-A"
-    REGION_V = "Region V"
-    REGION_VI = "Region VI"
-    REGION_VII = "Region VII"
-    REGION_VIII = "Region VIII"
-    REGION_IX = "Region IX"
-    REGION_X = "Region X"
-    REGION_XI = "Region XI"
-    REGION_XII = "Region XII"
     CAR = "CAR"
+    REGION_I = "I"
+    REGION_II = "II"
+    REGION_III = "III"
+    REGION_IV_A = "IV-A"
+    REGION_IV_B = "IV-B"
+    REGION_V = "V"
+    REGION_VI = "VI"
+    REGION_VII = "VII"
+    REGION_VIII = "VIII"
+    REGION_IX = "IX"
+    REGION_X = "X"
+    REGION_XI = "XI"
+    REGION_XII = "XII"
+    REGION_XIII = "XIII"
     BARMM = "BARMM"
-    OTHERS = "Others"
+
+
+class AreaClass(str, Enum):
+    """Domestic-worker wage orders use two area classes in some regions.
+
+    ``CITIES`` covers cities and first-class municipalities; ``OTHER`` covers
+    the remaining municipalities. Regions with a single rate accept either
+    value and resolve to the same wage order.
+    """
+
+    CITIES = "cities"
+    OTHER = "other"
 
 
 class Employee(BaseModel):
     address: str = Field(..., description="Blockchain wallet address")
     name: str
     region: Region
+    area_class: AreaClass = Field(
+        AreaClass.CITIES,
+        description="Wage-order area class for regions with two rate tiers",
+    )
     monthly_wage: float = Field(..., gt=0, description="Monthly wage in PHP")
     tenure_months: int = Field(0, ge=0)
     has_13th_month: bool = True
@@ -35,6 +57,7 @@ class Employee(BaseModel):
 
 class EmployeeRiskFeatures(BaseModel):
     """Features extracted for Naive Bayes risk scoring."""
+
     region: int
     tenure_months: int
     monthly_wage: float

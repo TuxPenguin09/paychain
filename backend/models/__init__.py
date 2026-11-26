@@ -1,5 +1,12 @@
-from .employee import Employee, Region, EmployeeRiskFeatures
+from .employee import AreaClass, Employee, EmployeeRiskFeatures, Region
 from .employer import Employer, EmployerRiskFeatures
+from .tables import (
+    AuditLog,
+    EmployeeProfile,
+    EmployerProfile,
+    PayrollRun,
+    User,
+)
 from .transaction import (
     Transaction,
     TransactionType,
@@ -8,6 +15,7 @@ from .transaction import (
 )
 
 __all__ = [
+    "AreaClass",
     "Employee",
     "Region",
     "EmployeeRiskFeatures",
@@ -17,4 +25,9 @@ __all__ = [
     "TransactionType",
     "TransactionFraudFeatures",
     "FraudPrediction",
+    "AuditLog",
+    "EmployeeProfile",
+    "EmployerProfile",
+    "PayrollRun",
+    "User",
 ]

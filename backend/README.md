@@ -1,48 +1,64 @@
 # PayChain Backend
 
-Flask backend for PayChain salary disbursement platform, targeting Filipino *kasambahay* on **Polygon Amoy testnet**.
+Flask backend for the PayChain salary disbursement platform, targeting Filipino *kasambahay* on **Polygon Amoy testnet**.
 
 ## Structure
 
 ```
 backend/
-├── app.py                  Flask app entry point
+├── app.py                  Flask app factory + entry point
 ├── config.py               Environment variables and configuration
+├── extensions.py           SQLAlchemy + JWT extensions
 ├── requirements.txt        Python dependencies
-├── models/                 Pydantic data models
-│   ├── employee.py         Employee + EmployeeRiskFeatures
-│   ├── employer.py         Employer + EmployerRiskFeatures
-│   └── transaction.py      Transaction + TransactionFraudFeatures + FraudPrediction
+├── models/
+│   ├── tables.py           SQLAlchemy users, profiles, payroll runs, audit logs
+│   ├── employee.py         Pydantic employee schemas
+│   ├── employer.py         Pydantic employer schemas
+│   └── transaction.py      Pydantic transaction schemas
 ├── routes/
-│   └── ml.py               ML API blueprint (salary computation, fraud, risk, contract safety)
+│   ├── auth.py             Registration, login, /me, employee linking
+│   ├── payroll.py          Employee records + persisted payroll runs
+│   └── ml.py               Salary/contribution/rule/ML endpoints
 ├── services/
 │   ├── web3_service.py     Web3/Polygon blockchain interaction
-│   ├── rule_engine.py      Philippine labor law rules (RA 10361)
-│   └── ml_service.py       Naive Bayes classifiers (fraud, risk, contract)
+│   ├── rule_engine.py      Verified NWPC wage orders, contributions, R1–R8
+│   ├── ml_service.py       Naive Bayes classifiers
+│   └── serialization.py    NumPy-safe JSON conversion
 ├── training/               ML training pipeline
 │   ├── generate_data.py    Synthetic data generation
 │   ├── train_fraud_detector.py
 │   ├── train_risk_scorer.py
 │   ├── train_contract_classifier.py
-│   └── data/               Generated CSV datasets
+│   ├── train_payroll_anomaly.py
+│   └── data/               Generated CSV datasets (gitignored)
+├── tests/                  unittest suites (62 tests)
 └── venv/                   Virtual environment (Windows-built, gitignored)
 ```
 
 ## Setup
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
+```powershell
+py -3.13 -m venv venv
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
 ## Train Models
 
-```bash
-python training/generate_data.py
-python training/train_fraud_detector.py
-python training/train_risk_scorer.py
-python training/train_contract_classifier.py
+```powershell
+.\venv\Scripts\python.exe training\generate_data.py
+.\venv\Scripts\python.exe training\train_fraud_detector.py
+.\venv\Scripts\python.exe training\train_risk_scorer.py
+.\venv\Scripts\python.exe training\train_contract_classifier.py
+.\venv\Scripts\python.exe training\train_payroll_anomaly.py
+```
+
+Models are written to `services/models/*.joblib` (gitignored). Metrics are from synthetic data only; they are not thesis evaluation results.
+
+## Run Tests
+
+```powershell
+.\venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
 ## Configuration
@@ -50,16 +66,22 @@ python training/train_contract_classifier.py
 Create `.env`:
 ```
 POLYGON_AMOY_RPC_URL=https://polygon-amoy-bor-rpc.publicnode.com
-POLYGON_AMOY_PRIVATE_KEY=your-deployer-private-key
 PAYCHAIN_CONTRACT_ADDRESS=deployed-contract-address
-JWT_SECRET_KEY=your-jwt-secret
+JWT_SECRET_KEY=use-a-strong-secret
+JWT_ACCESS_TOKEN_HOURS=12
+DATABASE_URL=sqlite:///paychain.db
+FLASK_DEBUG=0
 ```
+
+The backend is read-only on-chain; it does not need a private key. Do not add one until transaction signing is implemented.
 
 ## Run
 
-```bash
-python app.py
+```powershell
+.\venv\Scripts\python.exe app.py
 ```
+
+The first start creates `backend/instance/paychain.db` and the account/payroll tables. There are no migrations yet; delete the SQLite file to reset development data.
 
 ## API Endpoints
 
@@ -68,10 +90,23 @@ python app.py
 | GET | `/` | API info and blockchain status |
 | GET | `/health` | Health check with block number |
 | GET | `/api/contract/info` | PayChain contract details |
+| POST | `/api/auth/register` | Create an employer or worker account |
+| POST | `/api/auth/login` | Get a JWT |
+| GET | `/api/auth/me` | Current user and linked profiles |
+| POST | `/api/employees/link` | Worker links an employee code |
+| GET/POST | `/api/employees` | List/create employer employees |
+| GET/PATCH | `/api/employees/<id>` | Read/update an employee |
+| POST | `/api/payroll-runs` | Compute, gate, and persist a payroll run |
+| GET | `/api/payroll-runs` | Role-filtered payroll history |
+| GET | `/api/payroll-runs/<id>` | Role-filtered payroll snapshot |
 | POST | `/api/ml/compute-salary` | Compute compliant salary (rule engine) |
-| GET | `/api/ml/minimum-wage?region=NCR` | Get regional minimum wage |
+| GET | `/api/ml/minimum-wage?region=NCR` | Get regional domestic-worker minimum wage |
+| POST | `/api/ml/contributions` | SSS, PhilHealth, Pag-IBIG, and tax |
+| POST | `/api/ml/evaluate-rules` | R1–R8 without the ML gate |
 | POST | `/api/ml/score-transaction` | Fraud detection (Naive Bayes) |
 | POST | `/api/ml/employer-risk` | Employer risk scoring |
 | POST | `/api/ml/employee-risk` | Employee risk scoring |
 | POST | `/api/ml/contract-safety` | Smart contract vulnerability analysis |
 | POST | `/api/ml/validate-payout` | Combined rules + ML payout validation |
+
+A payroll run that passes both classifiers is stored as `APPROVED_PENDING_RELEASE`. **No funds move**: escrow and on-chain RBAC are still pending the adviser's network and custody decisions.

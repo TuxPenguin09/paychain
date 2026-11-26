@@ -4,9 +4,9 @@ Salary disbursement platform for Filipino *kasambahay* (domestic workers), built
 
 ## Project Overview
 
-- **PayChain.sol** — Core contract for salary management: employer registers employees, deposits MATIC, and records salary disbursements.
+- **PayChain.sol** — Core contract for salary records: employer registers employees, deposits MATIC, and records salary entries. It does **not** transfer funds to employees.
 - **MockERC20.sol** — Simple ERC-20 mock for future stablecoin integration.
-- Solidity 0.8.28 with Foundry-compatible unit tests and TypeScript integration tests.
+- Solidity 0.8.28 with Foundry-compatible unit tests and TypeScript integration tests. `npx hardhat test` currently passes 29 tests.
 
 ## Usage
 

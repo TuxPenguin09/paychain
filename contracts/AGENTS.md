@@ -17,7 +17,7 @@ Salary ledger for Filipino *kasambahay* (domestic workers) on **Polygon Amoy tes
 - `PayChain.sol` — Main contract: owner registers employees, deposits MATIC, records salary entries. It does **not** transfer MATIC to employees; there is no claim/withdraw function.
 - `MockERC20.sol` — Simple ERC-20 mock for future stablecoin testing.
 
-> **Known issue (2026-11-26):** `npx hardhat test` fails as committed because `contracts/PayChain.t.sol` imports `"../PayChain.sol"` instead of `"./PayChain.sol"`. `test/PayChain.ts` uses `hre.ethers`, which does not exist in Hardhat 3 (use `const { ethers } = await hre.network.create()`). Both suites pass after those fixes (verified in a temp copy).
+> **Status (2026-11-26):** `npx hardhat test` passes — 29 tests (14 Solidity, 15 Mocha). The committed import and `hre.ethers` issues are fixed. The contract still records salary entries without moving funds; escrow/RBAC are pending the adviser's network and custody decisions.
 
 ## Working in this project
 

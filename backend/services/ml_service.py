@@ -10,6 +10,18 @@ MODEL_DIR = Path(__file__).parent / "models"
 
 RISK_LABELS = {0: "low", 1: "medium", 2: "high"}
 FRAUD_THRESHOLD = 0.4
+ANOMALY_THRESHOLD = 0.5
+
+PAYROLL_ANOMALY_FEATURES = [
+    "wage_amount",
+    "hours_logged",
+    "sss_deduction",
+    "philhealth_deduction",
+    "pagibig_deduction",
+    "submission_hour",
+    "wage_variance",
+    "hours_variance",
+]
 
 
 class MLService:
@@ -18,6 +30,7 @@ class MLService:
         self.employer_risk_scorer = None
         self.employee_risk_scorer = None
         self.contract_classifier = None
+        self.payroll_anomaly_detector = None
         self.region_encoder = None
         self._load_models()
 
@@ -46,6 +59,14 @@ class MLService:
             logger.info("Loaded contract_classifier model")
         except FileNotFoundError:
             logger.warning("contract_classifier model not found at %s", MODEL_DIR)
+
+        try:
+            self.payroll_anomaly_detector = joblib.load(
+                MODEL_DIR / "payroll_anomaly.joblib"
+            )
+            logger.info("Loaded payroll_anomaly model")
+        except FileNotFoundError:
+            logger.warning("payroll_anomaly model not found at %s", MODEL_DIR)
 
     def predict_fraud(self, features: dict) -> dict:
         if self.fraud_detector is None:
@@ -158,6 +179,82 @@ class MLService:
                     features.get("pagibig_paid", False),
                 ]),
             },
+        }
+
+    def predict_payroll_anomaly(self, submission: dict) -> dict:
+        """Score a payroll submission for statistical anomalies.
+
+        Uses the eight features defined in the thesis: wage amount, hours
+        logged, the three statutory deductions, submission hour, and the
+        worker's wage/hours deviations from their historical averages.
+        """
+        if self.payroll_anomaly_detector is None:
+            return {
+                "error": "Payroll anomaly model not loaded. Run training scripts first."
+            }
+
+        attendance = submission.get("attendance") or {}
+        days = attendance.get("days") or []
+        hours_logged = submission.get("hours_logged")
+        if hours_logged is None and days:
+            hours_logged = sum(float(day.get("hours_worked", 0) or 0) for day in days)
+
+        submission_hour = submission.get("submission_hour")
+        if submission_hour is None and submission.get("submitted_at"):
+            try:
+                from datetime import datetime, timedelta, timezone
+
+                parsed = datetime.fromisoformat(
+                    str(submission["submitted_at"]).replace("Z", "+00:00")
+                )
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone(timedelta(hours=8)))
+                submission_hour = parsed.astimezone(
+                    timezone(timedelta(hours=8))
+                ).hour
+            except ValueError:
+                submission_hour = None
+
+        features = {
+            "wage_amount": submission.get("monthly_wage"),
+            "hours_logged": hours_logged,
+            "sss_deduction": submission.get("sss_deduction"),
+            "philhealth_deduction": submission.get("philhealth_deduction"),
+            "pagibig_deduction": submission.get("pagibig_deduction"),
+            "submission_hour": submission_hour,
+            "wage_variance": submission.get("wage_variance", 0),
+            "hours_variance": submission.get("hours_variance", 0),
+        }
+        missing = [
+            name
+            for name in PAYROLL_ANOMALY_FEATURES
+            if features.get(name) is None or features.get(name) == ""
+        ]
+        if missing:
+            return {"error": f"Missing payroll features: {', '.join(missing)}"}
+
+        try:
+            X = np.array(
+                [[float(features[name]) for name in PAYROLL_ANOMALY_FEATURES]]
+            )
+        except (TypeError, ValueError):
+            return {"error": "Payroll features must be numeric"}
+
+        is_anomaly = bool(self.payroll_anomaly_detector.predict(X)[0])
+        probability = float(self.payroll_anomaly_detector.predict_proba(X)[0][1])
+
+        if probability > 0.7:
+            risk_level = "high"
+        elif probability > ANOMALY_THRESHOLD:
+            risk_level = "medium"
+        else:
+            risk_level = "low"
+
+        return {
+            "is_anomaly": is_anomaly,
+            "anomaly_probability": round(probability, 4),
+            "risk_level": risk_level,
+            "features": features,
         }
 
     def predict_contract_safety(self, features: dict) -> dict:
