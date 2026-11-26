@@ -12,10 +12,12 @@ hardhat.config.ts
 
 ## PayChain contracts
 
-Salary disbursement platform for Filipino *kasambahay* (domestic workers) on **Polygon Amoy testnet**.
+Salary ledger for Filipino *kasambahay* (domestic workers) on **Polygon Amoy testnet**.
 
-- `PayChain.sol` — Main contract: employer registers employees, deposits MATIC, records salary disbursements.
+- `PayChain.sol` — Main contract: owner registers employees, deposits MATIC, records salary entries. It does **not** transfer MATIC to employees; there is no claim/withdraw function.
 - `MockERC20.sol` — Simple ERC-20 mock for future stablecoin testing.
+
+> **Known issue (2026-11-26):** `npx hardhat test` fails as committed because `contracts/PayChain.t.sol` imports `"../PayChain.sol"` instead of `"./PayChain.sol"`. `test/PayChain.ts` uses `hre.ethers`, which does not exist in Hardhat 3 (use `const { ethers } = await hre.network.create()`). Both suites pass after those fixes (verified in a temp copy).
 
 ## Working in this project
 

@@ -1,0 +1,3 @@
+# Private local project memory — never commit
+.local/
+PROJECT_MEMORY.md

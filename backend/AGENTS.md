@@ -4,8 +4,17 @@ Flask (Python) backend for the PayChain salary disbursement platform, targeting 
 
 ## Environment
 
-- `venv/` is a Windows-built Python 3.13 venv (untracked, gitignored). Cannot be used from Linux/WSL.
+- `venv/` is a Windows-built Python 3.13 venv (untracked, gitignored). It works on this Windows machine; do not assume it works in Linux/WSL.
 - Use `pip install -r requirements.txt` to document dependencies; actual installs happen on Windows.
+
+## Current status (verified 2026-11-26)
+
+- `GET /` and `GET /health` work. `/api/contract/info` works but is unconfigured (no contract address).
+- `POST /api/ml/compute-salary` and `POST /api/ml/validate-payout` return **500** because NumPy booleans are not JSON-serializable.
+- All four ML scoring endpoints return **503** because `services/models/` does not exist.
+- `training/generate_data.py` crashes on NumPy 2.x (`rng.choice` with unequal-length arrays).
+- The rule engine uses general regional minimum-wage figures, not kasambahay (domestic-worker) wage orders. Do not treat its output as legally correct.
+- No database, no auth implementation, no write transactions, no backend tests.
 
 ## Dependencies
 

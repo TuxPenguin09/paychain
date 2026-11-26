@@ -1,10 +1,12 @@
 # Expo + Web3 for PayChain
 
-Read the exact versioned docs at https://docs.expo.dev/versions/v54.0.0/ before writing any code.
+> **Status warning (2026-11-26):** `package.json` declares `expo ~57.0.14` while the Expo subpackages are SDK 54-era (`expo-router ~6`, `expo-constants ~18`, etc.). `npx expo install --check` reports 23 mismatches. `ethers` and `expo-secure-store` are imported but not installed, so `npx tsc --noEmit` fails. Decide on one SDK and make the dependency graph consistent before adding features.
+
+Read the Expo docs for the SDK you standardize on. The v54 docs are **not** authoritative while the project declares Expo 57.
 
 ## Platform Support
 
-Expo SDK 54 supports **iOS, Android, and Web** from a single codebase. Run with `npx expo start --web` for browser, or `--android`/`--ios` for native.
+Expo supports **iOS, Android, and Web** from a single codebase. Run with `npx expo start --web` for browser, or `--android`/`--ios` for native. Native wallet connection is **not implemented** (the wallet screen tells native users to use web).
 
 ## Web3 Stack
 
