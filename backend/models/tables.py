@@ -48,6 +48,12 @@ class User(db.Model):
         uselist=False,
         cascade="all, delete-orphan",
     )
+    wallet_association = db.relationship(
+        "WalletAssociation",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
 
     def to_dict(self) -> dict:
         return {
@@ -80,6 +86,36 @@ class EmployerProfile(db.Model):
             "id": self.id,
             "region": self.region,
             "area_class": self.area_class,
+        }
+
+
+class WalletAssociation(db.Model):
+    """Public address linked to one PayChain account.
+
+    No private key, recovery phrase, keystore, or password is stored here. The
+    address is unique so one internal wallet cannot silently be claimed by two
+    accounts.
+    """
+
+    __tablename__ = "wallet_associations"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id"), unique=True, nullable=False
+    )
+    address = db.Column(db.String(42), unique=True, nullable=False, index=True)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at = db.Column(
+        db.DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+    user = db.relationship("User", back_populates="wallet_association")
+
+    def to_dict(self) -> dict:
+        return {
+            "address": self.address,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }
 
 

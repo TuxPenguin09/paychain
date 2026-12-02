@@ -8,24 +8,25 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "tsx --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
     "ethers": "^6.17.0",
-    "expo": "^58.0.26",
+    "expo": "~58.1.0",
+    "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
-    "expo-image": "~58.0.18",
     "expo-linking": "~58.0.17",
-    "expo-router": "~58.0.32",
+    "expo-router": "~58.0.33",
     "expo-secure-store": "~58.0.3",
-    "expo-splash-screen": "~58.0.14",
+    "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
-    "expo-web-browser": "~58.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -40,7 +41,18 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~58.0.4",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "brace-expansion@^1.0.0": "1.1.22",
+    "brace-expansion@^5.0.0": "5.1.2",
+    "cross-spawn@^7.0.0": "7.1.2",
+    "minimatch@^10.0.0": "11.0.10",
+    "shell-quote": "1.12.0",
+    "terser@^5.0.0": "5.51.4",
+    "ws@^7.0.0": "7.5.14",
+    "ws@^8.0.0": "8.23.1"
   },
   "private": true
 }

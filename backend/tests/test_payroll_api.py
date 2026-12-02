@@ -138,6 +138,28 @@ class EmployeeTests(PayrollApiTestCase):
         self.assertEqual(listed.status_code, 200)
         self.assertEqual(len(listed.get_json()["employees"]), 1)
 
+    def test_employee_wallet_address_is_validated_and_checksummed(self):
+        token = self.employer_token()
+        created = self.create_employee(
+            token, wallet_address="0x00000000000000000000000000000000000000aa"
+        )
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(
+            created.get_json()["employee"]["wallet_address"],
+            "0x00000000000000000000000000000000000000AA",
+        )
+
+        invalid = self.create_employee(token, wallet_address="not-an-address")
+        self.assertEqual(invalid.status_code, 400)
+
+        employee = created.get_json()["employee"]
+        patched = self.client.patch(
+            f"/api/employees/{employee['id']}",
+            json={"wallet_address": "0x" + "a" * 64},
+            headers=auth_header(token),
+        )
+        self.assertEqual(patched.status_code, 400)
+
     def test_worker_cannot_create_employee(self):
         response = self.register("worker@example.com", role="worker")
         token = response.get_json()["token"]

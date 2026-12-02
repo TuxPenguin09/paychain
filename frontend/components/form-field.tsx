@@ -11,7 +11,11 @@ export function FormField({
   placeholder,
   keyboardType,
   autoCapitalize,
+  autoCorrect,
   secureTextEntry,
+  multiline,
+  numberOfLines,
+  maxLength,
   style,
 }: {
   label: string;
@@ -20,7 +24,11 @@ export function FormField({
   placeholder?: string;
   keyboardType?: 'default' | 'decimal-pad' | 'number-pad' | 'email-address';
   autoCapitalize?: 'none' | 'sentences' | 'words';
+  autoCorrect?: boolean;
   secureTextEntry?: boolean;
+  multiline?: boolean;
+  numberOfLines?: number;
+  maxLength?: number;
   style?: StyleProp<ViewStyle>;
 }) {
   const textColor = useThemeColor({}, 'text');
@@ -39,8 +47,17 @@ export function FormField({
         placeholderTextColor={mutedColor}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
+        autoCorrect={autoCorrect}
         secureTextEntry={secureTextEntry}
-        style={[styles.input, { color: textColor, borderColor }]}
+        multiline={multiline}
+        numberOfLines={numberOfLines}
+        maxLength={maxLength}
+        textAlignVertical={multiline ? 'top' : undefined}
+        style={[
+          styles.input,
+          multiline ? styles.multiline : undefined,
+          { color: textColor, borderColor },
+        ]}
       />
     </View>
   );
@@ -60,5 +77,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
+  },
+  multiline: {
+    minHeight: 96,
+    fontFamily: 'monospace',
+    fontSize: 14,
   },
 });

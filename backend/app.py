@@ -2,6 +2,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 
 from config import (
+    CORS_ORIGINS,
     DATABASE_URL,
     FLASK_DEBUG,
     JWT_ACCESS_TOKEN_EXPIRES,
@@ -13,6 +14,7 @@ from extensions import db, jwt
 from routes.auth import auth_bp
 from routes.ml import ml_bp
 from routes.payroll import payroll_bp
+from routes.wallet import wallet_bp
 from services.web3_service import web3_service
 
 
@@ -27,13 +29,14 @@ def create_app(config_overrides: dict | None = None) -> Flask:
     if config_overrides:
         app.config.update(config_overrides)
 
-    CORS(app)
+    CORS(app, origins=CORS_ORIGINS)
     db.init_app(app)
     jwt.init_app(app)
 
     app.register_blueprint(ml_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(payroll_bp)
+    app.register_blueprint(wallet_bp)
 
     with app.app_context():
         import models.tables  # noqa: F401  (register metadata before create_all)
@@ -51,6 +54,13 @@ def create_app(config_overrides: dict | None = None) -> Flask:
     @jwt.expired_token_loader
     def expired_token(_header, _payload):
         return jsonify({"error": "Token has expired."}), 401
+
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        return response
 
     @app.route("/")
     def index():

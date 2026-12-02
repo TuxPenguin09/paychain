@@ -240,6 +240,12 @@ export interface MeResponse extends Omit<AuthResponse, 'token'> {
   claims_role?: UserRole;
 }
 
+export interface WalletAssociation {
+  address: string;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
 export interface PayrollRunRecord {
   id: number;
   employee_id: number;

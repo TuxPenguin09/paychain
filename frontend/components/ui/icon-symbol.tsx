@@ -15,12 +15,9 @@ type MaterialIconName = ComponentProps<typeof MaterialIcons>['name'];
  */
 const MAPPING = {
   'house.fill': 'home',
-  'paperplane.fill': 'send',
   'wallet.pass.fill': 'account-balance-wallet',
   'doc.text.fill': 'receipt-long',
   'person.crop.circle.fill': 'account-circle',
-  'chevron.left.forwardslash.chevron.right': 'code',
-  'chevron.right': 'chevron-right',
 } satisfies Partial<Record<SymbolName, MaterialIconName>>;
 
 type IconSymbolName = keyof typeof MAPPING;

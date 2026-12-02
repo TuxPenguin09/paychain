@@ -34,6 +34,7 @@ from services.rule_engine import (
     normalize_region,
 )
 from services.serialization import json_safe
+from services.wallet import normalize_wallet_address
 
 payroll_bp = Blueprint("payroll", __name__)
 
@@ -182,6 +183,7 @@ def create_employee():
         area_class = _area_class(data.get("area_class", employer.area_class))
         monthly_wage = _positive_float(data.get("monthly_wage"), "monthly_wage")
         employment_status = _employment_status(data.get("employment_status"))
+        wallet_address = normalize_wallet_address(data.get("wallet_address"))
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
 
@@ -193,7 +195,7 @@ def create_employee():
         area_class=area_class,
         monthly_wage=monthly_wage,
         employment_status=employment_status,
-        wallet_address=str(data.get("wallet_address") or "").strip() or None,
+        wallet_address=wallet_address,
     )
     db.session.add(employee)
     db.session.flush()
@@ -245,8 +247,8 @@ def update_employee(employee_id: int):
                 data.get("employment_status")
             )
         if "wallet_address" in data:
-            employee.wallet_address = (
-                str(data.get("wallet_address") or "").strip() or None
+            employee.wallet_address = normalize_wallet_address(
+                data.get("wallet_address")
             )
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400

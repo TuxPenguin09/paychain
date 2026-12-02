@@ -6,6 +6,7 @@ import type {
   MeResponse,
   PayrollRunRecord,
   RegionCode,
+  WalletAssociation,
 } from './types';
 
 export function registerAccount(input: {
@@ -35,6 +36,34 @@ export function loginAccount(
 
 export function getMe(token: string): Promise<MeResponse> {
   return request<MeResponse>('/api/auth/me', undefined, token);
+}
+
+export function getMyWallet(
+  token: string
+): Promise<{ wallet: WalletAssociation | null }> {
+  return request<{ wallet: WalletAssociation | null }>(
+    '/api/wallet',
+    undefined,
+    token
+  );
+}
+
+/**
+ * Sends only the public address. The encrypted keystore, password, and
+ * recovery phrase never leave the client.
+ */
+export function upsertMyWallet(
+  token: string,
+  address: string
+): Promise<{ wallet: WalletAssociation }> {
+  return request<{ wallet: WalletAssociation }>(
+    '/api/wallet',
+    {
+      method: 'PUT',
+      body: JSON.stringify({ address }),
+    },
+    token
+  );
 }
 
 export function linkEmployee(
