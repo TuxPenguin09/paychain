@@ -17,6 +17,13 @@ PAYCHAIN_ABI = [
         "type": "function",
     },
     {
+        "inputs": [{"type": "address", "name": ""}],
+        "name": "employeeBalances",
+        "outputs": [{"type": "uint256", "name": ""}],
+        "stateMutability": "view",
+        "type": "function",
+    },
+    {
         "inputs": [{"type": "address"}, {"type": "string"}],
         "name": "registerEmployee",
         "outputs": [],
